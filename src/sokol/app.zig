@@ -214,8 +214,9 @@
 //     For a complete list search for the sapp_desc structure declaration
 //     below.
 //
-//     DO NOT call any sokol-app function from inside sokol_main(), since
-//     sokol-app will not be initialized at this point.
+//     DO NOT call sokol-app functions from inside sokol_main(), since
+//     sokol-app will not be initialized at this point. The only exception
+//     to this rule are the functions sapp_valid() and sapp_android_get_native_activity().
 //
 //     The .width and .height parameters are the preferred size of the 3D
 //     rendering canvas. The actual size may differ from this depending on
