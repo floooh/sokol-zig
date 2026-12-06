@@ -1594,6 +1594,23 @@ pub const modifier_mmb = 1024;
 /// type what struct fields actually contain useful values, so you
 /// should first check the event type before reading other struct
 /// fields.
+///
+/// NOTES on key_code vs char_code:
+///
+/// - .key_code is the physical key position on a US keyboard layout
+///   (e.g. on a German layout, the 'Z' key is SAPP_KEYCODE_Y), the
+///   .key_code field is only populated in the SAPP_EVENTTYPE_KEY_UP/DOWN
+///   events
+/// - .char_code in SAPP_EVENTTYPE_KEY_UP/DOWN events is the localized
+///   UNICODE code point with Shift/CapsLock applied (not implemented
+///   for Android and iOS)
+/// - keys pressed with Alt/AltGr modifiers, or 'unprintable' characters
+///   give a .char_code = 0
+/// - for regular text input, use the SAPP_EVENTTYPE_CHAR event's
+///   .char_code field
+/// - there are minor platform differences for dead key behaviour
+///   (e.g. Circumflex+Acute+Grave Accent), if possible don't rely on those
+///   for multi-platform apps
 pub const Event = extern struct {
     frame_count: u64 = 0,
     type: EventType = .INVALID,
