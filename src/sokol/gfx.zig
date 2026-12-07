@@ -662,7 +662,7 @@
 // A typical sg_pass_action object which clears the color attachment to black
 // might look like this:
 //
-//     const sg_pass_action = {
+//     const sg_pass_action pass_action = {
 //         .colors[0] = {
 //             .load_action = SG_LOADACTION_CLEAR,
 //             .clear_value = { 0.0f, 0.0f, 0.0f, 1.0f }
@@ -679,7 +679,7 @@
 //             .store_action = SG_STOREACTION_STORE,
 //             .clear_value = { 0.0f, 0.0f, 0.0f, 1.0f }
 //         },
-//         .depth = = {
+//         .depth = {
 //             .load_action = SG_LOADACTION_CLEAR,
 //             .store_action = SG_STOREACTION_DONTCARE,
 //             .clear_value = 1.0f,
@@ -693,9 +693,6 @@
 //
 // With the sg_pass object and sg_pass_action struct in place everything
 // is ready now for the actual render pass:
-//
-// Using such this prepared sg_pass_action in a swapchain pass looks like
-// this:
 //
 //     sg_begin_pass(&(sg_pass){
 //         .action = pass_action,
@@ -3297,7 +3294,7 @@ pub const ColorMask = enum(i32) {
 /// This is used in the sg_pass_action structure.
 ///
 /// The default load action for all pass attachments is SG_LOADACTION_CLEAR,
-/// with the values rgba = { 0.5f, 0.5f, 0.5f, 1.0f }, depth=1.0f and stencil=0.
+/// with the values rgba = { 0.0f, 0.0f, 0.0f, 1.0f }, depth=1.0f and stencil=0.
 ///
 /// If you want to override the default behaviour, it is important to not
 /// only set the clear color, but the 'action' field as well (as long as this
@@ -3331,6 +3328,23 @@ pub const StoreAction = enum(i32) {
 /// - for clear operations: the clear value (color, depth, or stencil values)
 /// - at the end of the pass: whether the rendering result should be
 ///   stored back into the render attachment or discarded
+///
+/// Clear values for integer pixel formats (SG_PIXELFORMAT_*UI and *SI):
+///
+/// For color attachments with an unsigned or signed integer pixel format,
+/// the float clear value is converted to an integer value (for instance
+/// 1.0f clears to 1, not to the bit pattern of 1.0f). The clear value
+/// components must be whole numbers in the value range of the pixel format,
+/// otherwise the validation layer reports an error:
+///
+///     - 8-bit formats:    0..255 (UI), -128..127 (SI)
+///     - 16-bit formats:   0..65535 (UI), -32768..32767 (SI)
+///     - 32-bit formats:   0..(1<<24) (UI), -(1<<24)..(1<<24) (SI)
+///
+/// The value range of 32-bit formats is limited to -(1<<24)..(1<<24), because a
+/// float can represent all integer values only up to this limit. For
+/// instance you cannot clear a 32-bit integer attachment to 0xFFFFFFFF
+/// (this is a D3D API limitation).
 pub const ColorAttachmentAction = extern struct {
     load_action: LoadAction = .DEFAULT,
     store_action: StoreAction = .DEFAULT,
@@ -3530,7 +3544,7 @@ pub const Attachments = extern struct {
 ///     });
 ///
 /// You can also omit the .action object to get default pass action behaviour
-/// (clear to color=grey, depth=1 and stencil=0).
+/// (clear to color=black, depth=1 and stencil=0).
 ///
 /// For a compute pass, just set the sg_pass.compute boolean to true:
 ///
@@ -5628,6 +5642,8 @@ pub const LogItem = enum(i32) {
     VALIDATE_BEGINPASS_COLORATTACHMENTVIEW_SIZES,
     VALIDATE_BEGINPASS_COLORATTACHMENTVIEW_SAMPLECOUNT,
     VALIDATE_BEGINPASS_COLORATTACHMENTVIEW_SAMPLECOUNTS_EQUAL,
+    VALIDATE_BEGINPASS_COLORATTACHMENTVIEW_INT_CLEARVALUE_RANGE,
+    VALIDATE_BEGINPASS_COLORATTACHMENTVIEW_INT_CLEARVALUE_FRACTION,
     VALIDATE_BEGINPASS_RESOLVEATTACHMENTVIEW_NO_COLORATTACHMENTVIEW,
     VALIDATE_BEGINPASS_RESOLVEATTACHMENTVIEW_ALIVE,
     VALIDATE_BEGINPASS_RESOLVEATTACHMENTVIEW_VALID,
