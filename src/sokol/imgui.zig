@@ -135,10 +135,18 @@
 //             UI state while using your own filesystem wrapper functions (in this
 //             case keep simgui_desc.ini_filename zero)
 //
+//         float touch_extra_padding
+//             Assigned to ImGuiStyle.TouchExtraPadding when touch input is detected,
+//             and unless .disable_touch_extra_padding is true.
+//
 //         bool no_default_font
 //             Set this to true if you don't want to use ImGui's default
 //             font. In this case you need to initialize the font
 //             yourself after simgui_setup() is called.
+//
+//         bool disable_touch_extra_padding
+//             When true, sokol_imgui.h will not overwrite ImGuiStyle.TouchExtraPadding
+//             when touch input is detected.
 //
 //         bool disable_paste_override
 //             If set to true, sokol_imgui.h will not 'emulate' a Dear Imgui
@@ -362,6 +370,24 @@
 // If sokol_app is being used, ImGui events are handled for you.
 //
 //
+// AUTOMATIC TOUCH INPUT TWEAKS
+// ============================
+// By default sokol_imgui.h does a few adjustments when touch input is detected,
+// these adjustments happen each frame in simgui_new_frame():
+//
+// - ImGuiStyle.TouchExtraPadding is set to 8 pixels (can be tweaked via
+//   simgui_desc_t.touch_extra_padding, or disabled with
+//   simgui_desc_t.disable_touch_extra_padding)
+// - edge-resizing is disabled (this is because the edge-resize-handles
+//   interfere with the window close button, e.g. a touch on the close
+//   button is 'stolen' by the edge resize handles)
+//
+// "Touch input detected" means that touch input events will set an
+// internal 'touch_active' flag to true, and mouse input events
+// will set that same flag to false (e.g. on mixed touch/mouse input
+// devices, the input behaviour will auto-adjust to the last used
+// input method).
+//
 // LICENSE
 // =======
 //
@@ -424,7 +450,9 @@ pub const Desc = extern struct {
     depth_format: sg.PixelFormat = .DEFAULT,
     sample_count: i32 = 0,
     ini_filename: [*c]const u8 = null,
+    touch_extra_padding: f32 = 0.0,
     no_default_font: bool = false,
+    disable_touch_extra_padding: bool = false,
     disable_paste_override: bool = false,
     disable_set_mouse_cursor: bool = false,
     disable_windows_resize_from_edges: bool = false,
