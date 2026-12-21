@@ -2019,6 +2019,10 @@ pub const AndroidDesc = extern struct {
     native_event_cb: ?*const fn (?*const anyopaque) callconv(.c) bool = null,
 };
 
+pub const X11Desc = extern struct {
+    native_event_cb: ?*const fn (?*const anyopaque) callconv(.c) bool = null,
+};
+
 pub const Desc = extern struct {
     init_cb: ?*const fn () callconv(.c) void = null,
     frame_cb: ?*const fn () callconv(.c) void = null,
@@ -2055,6 +2059,7 @@ pub const Desc = extern struct {
     html5: Html5Desc = .{},
     ios: IosDesc = .{},
     android: AndroidDesc = .{},
+    x11: X11Desc = .{},
 };
 
 /// HTML5 specific: request and response structs for
