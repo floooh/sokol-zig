@@ -65,6 +65,11 @@
 // - Active Requests can be paused, continued and cancelled from anywhere
 //   in the user-thread which sent this request.
 //
+// - optional Android support: (1) provide an AAssetManager pointer
+//   at setup in `sfetch_desc_t.android.asset_manager`, (2) relative
+//   paths will now be handled by the asset manager (absolute paths
+//   go through the regular file i/o functions)
+//
 //
 // TL;DR EXAMPLE CODE
 // ==================
@@ -78,6 +83,14 @@
 //     (such as 'slog_func' from sokol_log.h):
 //
 //     sfetch_setup(&(sfetch_desc_t){ .logger.func = slog_func });
+//
+//     If you want to load Android APK assets, also provide an
+//     AAssetManager pointer, for instance via sapp_android_get_asset_manager():
+//
+//     sfetch_setup(&(sfetch_desc_t){
+//         .android.asset_manager = sapp_android_get_asset_manager(),
+//         .logger.func = slog_func,
+//     });
 //
 // (2) send a fetch-request to load a file from the current directory
 //     into a buffer big enough to hold the entire file content:
@@ -187,6 +200,18 @@
 //
 // sfetch_setup() is the only place where sokol-fetch will allocate memory.
 //
+// For Android asset manager support, also provide an AAssetManager pointer.
+// For instance:
+//
+//     sfetch_setup(&(sfetch_desc_t){
+//         .max_requests = 1024,
+//         .num_channels = 4,
+//         .num_lanes = 8,
+//         .android = {
+//             .asset_manager = sapp_android_get_asset_manager(),
+//         },
+//     });
+//
 // NOTE that the default setup parameters of 1 channel and 1 lane per channel
 // has a very poor 'pipeline throughput' since this essentially serializes
 // IO requests (a new request will only be processed when the last one has
@@ -230,6 +255,13 @@
 //         the html fetch API call. The maximum length of the string is defined by
 //         the SFETCH_MAX_PATH configuration define, the default is 1024 bytes
 //         including the 0-terminator byte.
+//
+//         Android special case: when a AAssetManager pointer has been provided,
+//         relative paths (not starting with a `/`) will go through the
+//         asset manager. Absolute paths - or when no AAssetManager is provided,
+//         all paths - will go through the regular filesystem functions.
+//
+//         NOTE: don't use relative paths starting with `./`.
 //
 //     - callback (sfetch_callback_t, required)
 //         Pointer to a response-callback function which is called when the
@@ -951,7 +983,6 @@ pub fn asRange(val: anytype) Range {
 pub const LogItem = enum(i32) {
     OK,
     MALLOC_FAILED,
-    FILE_PATH_UTF8_DECODING_FAILED,
     SEND_QUEUE_FULL,
     REQUEST_CHANNEL_INDEX_TOO_BIG,
     REQUEST_PATH_IS_NULL,
@@ -996,11 +1027,17 @@ pub const Allocator = extern struct {
     user_data: ?*anyopaque = null,
 };
 
+/// Android specific configuration
+pub const AndroidDesc = extern struct {
+    asset_manager: ?*const anyopaque = null,
+};
+
 /// configuration values for sfetch_setup()
 pub const Desc = extern struct {
     max_requests: u32 = 0,
     num_channels: u32 = 0,
     num_lanes: u32 = 0,
+    android: AndroidDesc = .{},
     allocator: Allocator = .{},
     logger: Logger = .{},
 };

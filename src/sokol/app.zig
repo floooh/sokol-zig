@@ -385,8 +385,9 @@
 //
 //     const void* sapp_android_get_native_activity(void);
 //     const void* sapp_android_get_native_window(void);
-//         On Android, get the native activity ANativeActivity pointer,
-//         or native window ANativeWindow pointer, otherwise a null pointer.
+//     const void* sapp_android_get_asset_manager(void);
+//         On Android, get the native activity ANativeActivity, ANativeWindow
+//         or AAssetManager pointers, otherwise a null pointer.
 //
 // --- Implement the frame-callback function, this function will be called
 //     on the same thread as the init callback, but might be on a different
@@ -1790,6 +1791,8 @@ pub const LogItem = enum(i32) {
     ANDROID_NATIVE_ACTIVITY_CREATE_SUCCESS,
     ANDROID_CHOREOGRAPHER_ENABLED,
     ANDROID_CHOREOGRAPHER_UNAVAILABLE,
+    ANDROID_EGL_NO_MSAA_CONFIGS,
+    ANDROID_EGL_NO_CONFIGS,
     WGPU_DEVICE_LOST,
     WGPU_DEVICE_LOG,
     WGPU_DEVICE_UNCAPTURED_ERROR,
@@ -2574,5 +2577,13 @@ extern fn sapp_android_get_native_window() ?*const anyopaque;
 /// Android: get native window handle
 pub fn androidGetNativeWindow() ?*const anyopaque {
     return sapp_android_get_native_window();
+}
+
+/// Android: get AAssetManager handle of the native activity
+extern fn sapp_android_get_asset_manager() ?*const anyopaque;
+
+/// Android: get AAssetManager handle of the native activity
+pub fn androidGetAssetManager() ?*const anyopaque {
+    return sapp_android_get_asset_manager();
 }
 
