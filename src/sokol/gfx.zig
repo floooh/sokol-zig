@@ -296,6 +296,15 @@
 //     Note that sg_begin_pass() will reset both the viewport and scissor
 //     rectangles to cover the entire framebuffer.
 //
+// --- to set dynamic state (stencil-ref or blend-color)
+//
+//         sg_apply_stencil_ref(uint8_t sref)
+//         sg_apply_blend_color(sg_color color)
+//
+//     Those must be called in a render pass and will change the stencil-ref
+//     or blend-color of the last sg_apply_pipeline(). The next
+//     sg_apply_pipeline() will then overwrite the dynamic state again.
+//
 // --- to populate immutable buffers and images after creation, call:
 //
 //         sg_write_buffer_unsealed(const sg_write_buffer_desc* desc)
@@ -511,7 +520,11 @@
 //
 //     sg_apply_viewport[f]
 //     sg_apply_scissor_rect[f]
+//     sg_apply_stencil_ref
+//     sg_apply_blend_color
 //     sg_draw
+//     sg_draw_ex
+//     sg_draw_indirect
 //
 // The following function may be called inside a render- or compute-pass, but
 // not outside a pass:
@@ -850,13 +863,18 @@
 //     sg_apply_bindings()
 //     sg_apply_uniforms()
 //     sg_dispatch()
+//     sg_dispatch_indirect()
 //
 // The following functions are disallowed inside a compute pass
 // and will cause validation layer errors:
 //
 //     sg_apply_viewport[f]()
 //     sg_apply_scissor_rect[f]()
+//     sg_apply_stencil_ref()
+//     sg_apply_blend_color()
 //     sg_draw()
+//     sg_draw_ex()
+//     sg_draw_indirect()
 //
 // Only special 'compute shaders' and 'compute pipelines' can be used in
 // compute passes. A compute shader only has a compute-function instead
@@ -4886,6 +4904,8 @@ pub const TraceHooks = extern struct {
     apply_pipeline: ?*const fn (Pipeline, ?*anyopaque) callconv(.c) void = null,
     apply_bindings: ?*const fn ([*c]const Bindings, ?*anyopaque) callconv(.c) void = null,
     apply_uniforms: ?*const fn (i32, [*c]const Range, ?*anyopaque) callconv(.c) void = null,
+    apply_stencil_ref: ?*const fn (u8, ?*anyopaque) callconv(.c) void = null,
+    apply_blend_color: ?*const fn (Color, ?*anyopaque) callconv(.c) void = null,
     draw: ?*const fn (i32, i32, i32, ?*anyopaque) callconv(.c) void = null,
     draw_ex: ?*const fn (i32, i32, i32, i32, i32, ?*anyopaque) callconv(.c) void = null,
     draw_indirect: ?*const fn (Buffer, i32, ?*anyopaque) callconv(.c) void = null,
@@ -5186,6 +5206,8 @@ pub const FrameStats = extern struct {
     num_apply_viewport: u32 = 0,
     num_apply_scissor_rect: u32 = 0,
     num_apply_pipeline: u32 = 0,
+    num_apply_stencil_ref: u32 = 0,
+    num_apply_blend_color: u32 = 0,
     num_apply_bindings: u32 = 0,
     num_apply_uniforms: u32 = 0,
     num_draw: u32 = 0,
@@ -5733,6 +5755,12 @@ pub const LogItem = enum(i32) {
     VALIDATE_AU_PIPELINE_SHADER_ALIVE,
     VALIDATE_AU_PIPELINE_SHADER_VALID,
     VALIDATE_AU_SIZE,
+    VALIDATE_ASREF_RENDERPASS_EXPECTED,
+    VALIDATE_ASREF_NO_PIPELINE,
+    VALIDATE_ASREF_PIPELINE_ALIVE,
+    VALIDATE_ABC_RENDERPASS_EXPECTED,
+    VALIDATE_ABC_NO_PIPELINE,
+    VALIDATE_ABC_PIPELINE_ALIVE,
     VALIDATE_DRAW_RENDERPASS_EXPECTED,
     VALIDATE_DRAW_BASEELEMENT_GE_ZERO,
     VALIDATE_DRAW_NUMELEMENTS_GE_ZERO,
@@ -6301,6 +6329,18 @@ extern fn sg_apply_uniforms(u32, [*c]const Range) void;
 
 pub fn applyUniforms(ub_slot: u32, data: Range) void {
     sg_apply_uniforms(ub_slot, &data);
+}
+
+extern fn sg_apply_stencil_ref(u8) void;
+
+pub fn applyStencilRef(sref: u8) void {
+    sg_apply_stencil_ref(sref);
+}
+
+extern fn sg_apply_blend_color(Color) void;
+
+pub fn applyBlendColor(color: Color) void {
+    sg_apply_blend_color(color);
 }
 
 extern fn sg_draw(u32, u32, u32) void;

@@ -123,6 +123,8 @@
 //     scb_apply_pipeline(cb, pip);
 //     scb_apply_bindings(cb, &(sg_bindings){ ... });
 //     scb_apply_uniforms(cb, ub_slot, &(sg_range){ ... });
+//     scb_apply_stencil_ref(cb, ref);
+//     scb_apply_blend_color(cb, color);
 //     scb_draw(cb, base_element, num_elements, num_instances);
 //     scb_draw_ex(cb, base_element, num_elements, num_instances, base_vertex, base_instance);
 //     scb_draw_indirect(cb, buf, offset);
@@ -447,6 +449,22 @@ extern fn scb_apply_uniforms(Cmdbuf, i32, [*c]const sg.Range) void;
 /// record apply uniforms command
 pub fn applyUniforms(cb: Cmdbuf, ub_slot: i32, data: sg.Range) void {
     scb_apply_uniforms(cb, ub_slot, &data);
+}
+
+/// record apply stencil-ref command
+extern fn scb_apply_stencil_ref(Cmdbuf, u8) void;
+
+/// record apply stencil-ref command
+pub fn applyStencilRef(cb: Cmdbuf, sref: u8) void {
+    scb_apply_stencil_ref(cb, sref);
+}
+
+/// record apply blend-color command
+extern fn scb_apply_blend_color(Cmdbuf, sg.Color) void;
+
+/// record apply blend-color command
+pub fn applyBlendColor(cb: Cmdbuf, color: sg.Color) void {
+    scb_apply_blend_color(cb, color);
 }
 
 /// record draw command
