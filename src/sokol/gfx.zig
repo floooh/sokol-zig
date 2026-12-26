@@ -4984,6 +4984,7 @@ pub const ImageInfo = extern struct {
     slot: SlotInfo = .{},
     num_slots: i32 = 0,
     active_slot: i32 = 0,
+    has_content: bool = false,
 };
 
 pub const SamplerInfo = extern struct {
@@ -5735,6 +5736,7 @@ pub const LogItem = enum(i32) {
     VALIDATE_ABND_TEXVIEW_EXPECTED_NON_MULTISAMPLED_IMAGE,
     VALIDATE_ABND_TEXVIEW_EXPECTED_FILTERABLE_IMAGE,
     VALIDATE_ABND_TEXVIEW_EXPECTED_DEPTH_IMAGE,
+    VALIDATE_ABND_TEXVIEW_IMAGE_NO_CONTENT,
     VALIDATE_ABND_SIMGVIEW_COMPUTE_PASS_EXPECTED,
     VALIDATE_ABND_SIMGVIEW_IMAGETYPE_MISMATCH,
     VALIDATE_ABND_SIMGVIEW_ACCESSFORMAT,
